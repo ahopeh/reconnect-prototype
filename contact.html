@@ -197,18 +197,34 @@
         <fieldset class="panel">
           <legend>4. Where you are and how long</legend>
           <div class="field"><label for="stay">Where are you staying?</label><select id="stay">
-              <option value="">A different hotel, condo or rental</option>
-              <option>Maui Seaside Hotel</option>
-              <option>Maui Coast Hotel</option>
-              <option>Paia Inn</option>
-              <option>Lahaina Shores Beach Resort</option>
-            </select></div>
+              <option value="">Choose a hotel or an area</option>
+              <optgroup label="Our partner hotels">
+                <option>Maui Seaside Hotel</option>
+                <option>Maui Coast Hotel</option>
+                <option>Paia Inn</option>
+                <option>Lahaina Shores Beach Resort</option>
+              </optgroup>
+              <optgroup label="Or the area you are staying in">
+                <option value="South Maui">South Maui (Kīhei, Wailea, Mākena)</option>
+                <option value="West Maui">West Maui (Lahaina, Kāʻanapali, Kapalua)</option>
+                <option value="Central Maui">Central Maui (Kahului, Wailuku)</option>
+                <option value="North Shore">North Shore (Pāʻia, Haʻikū)</option>
+                <option value="Upcountry">Upcountry (Makawao, Kula)</option>
+                <option value="Hāna">Hāna</option>
+              </optgroup>
+            </select><span style="color:var(--mute);font-size:14px">We use this to match you to the closest
+              locker.</span></div>
           <div class="field"><span class="q">How would you like to get the phone?</span>
             <div class="choice-row"><label class="choice"><input type="radio" name="pick" value="locker"
                   checked><span>Secure locker (24/7)</span></label><label class="choice"><input type="radio" name="pick"
                   value="desk"><span>My hotel's front desk</span></label><label class="choice"><input type="radio"
                   name="pick" value="unsure"><span>Not sure yet</span></label></div>
             <div class="notice" id="n-pick" hidden></div>
+          </div>
+          <div class="field" id="locker-field"><span class="q">Your closest locker</span>
+            <div class="notice" id="n-locker" style="font-size:15px;line-height:1.5"><strong id="locker-name"></strong>
+              <div id="locker-note" style="margin-top:4px"></div>
+            </div>
           </div>
           <div class="field" style="max-width:300px"><label for="days">How many days do you need it?</label><input
               id="days" type="number" min="1" max="60" value="3" inputmode="numeric"></div>
@@ -300,6 +316,22 @@
       var form = $('#request-form'), mode = 'pending';
       var PARTNER_HOTELS = ['Maui Seaside Hotel', 'Maui Coast Hotel', 'Paia Inn', 'Lahaina Shores Beach Resort'];
       function isPartner() { return PARTNER_HOTELS.indexOf($('#stay').value) > -1; }
+      var LOCKER_FOR = { 'Maui Seaside Hotel': 'mall', 'Maui Coast Hotel': 'wailea', 'Paia Inn': 'mall', 'Lahaina Shores Beach Resort': 'mall', 'South Maui': 'wailea', 'Central Maui': 'mall', 'North Shore': 'mall', 'West Maui': 'mall', 'Upcountry': 'mall', 'Hāna': 'mall' };
+      var FAR = ['Lahaina Shores Beach Resort', 'West Maui', 'Upcountry', 'Hāna'];
+      var LOCKER_NAME = { wailea: 'The Shops at Wailea, Wailea', mall: 'Maui Mall, Kahului' };
+      var LOCKER_NOTE = {
+        wailea: '3750 Wailea Alanui Dr, Wailea. About a mile or less from the Wailea resorts. This one follows the mall\'s hours, 10 AM to 9 PM daily.',
+        mall: '70 E Ka\u02bbahumanu Ave, Kahului. Central Maui, close to the airport.'
+      };
+      function lockerKey() { return LOCKER_FOR[$('#stay').value] || 'mall'; }
+      function lockerUI() {
+        var st = $('#stay').value, desk = (val('pick') === 'desk' && isPartner());
+        $('#locker-field').hidden = desk;
+        var k = lockerKey();
+        if (!st) { $('#locker-name').textContent = 'Choose your hotel or area above'; $('#locker-note').textContent = 'We will match you to the closest locker.'; return; }
+        $('#locker-name').textContent = LOCKER_NAME[k];
+        $('#locker-note').textContent = LOCKER_NOTE[k] + (FAR.indexOf(st) > -1 ? ' We do not have a locker in your area yet, so this is the closest one for now and it is a longer drive. Call or text us if that will not work.' : '');
+      }
       function validEmail() { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(($('#email').value || '').trim()); }
       function val(n) { var e = document.querySelector('input[name="' + n + '"]:checked'); return e ? e.value : ''; }
       var HELP = { own: { label: 'Guides only', fee: 0 }, library: { label: 'Video library', fee: 10 }, video: { label: 'Live video call (30 min)', fee: 40 }, inperson: { label: 'In-person help', fee: 120 }, unsure: { label: 'Decide later', fee: 0 } };
@@ -379,7 +411,7 @@
       function fullName() { var f = $('#fname').value.trim(), m = $('#minit').value.trim().toUpperCase(), l = $('#lname').value.trim(); return [f, m ? m + '.' : '', l].filter(Boolean).join(' '); }
       function nameOK() { return !!($('#fname').value.trim() && $('#lname').value.trim()); }
       var DEMO = {
-        tom: { fname: 'Tom', minit: '', lname: 'Hardy', email: 'tomhardy@email.com', reach: 'email', detail: '', when: 'As soon as possible', use: 'personal', ptype: 'android', model: 'Google Pixel 11', carrier: 'att', what: 'lost', acct: 'mine', pin: 'yes', mail: 'yes', help: 'own', stay: '', pick: 'locker', days: '3' },
+        tom: { fname: 'Tom', minit: '', lname: 'Hardy', email: 'tomhardy@email.com', reach: 'email', detail: '', when: 'As soon as possible', use: 'personal', ptype: 'android', model: 'Google Pixel 11', carrier: 'att', what: 'lost', acct: 'mine', pin: 'yes', mail: 'yes', help: 'own', stay: 'South Maui', pick: 'locker', days: '3' },
         megan: { fname: 'Megan', minit: '', lname: 'Wolfe', email: 'mwolfe@email.com', reach: 'cell', detail: '(808) 555-0134', when: 'As soon as possible', use: 'personal', ptype: 'iphone', model: 'iPhone Duo', carrier: 'verizon', what: 'broken', acct: 'mine', pin: 'yes', mail: 'yes', help: 'video', stay: 'Maui Coast Hotel', pick: 'desk', days: '5' }
       };
       function fillDemo(k) {
@@ -480,7 +512,7 @@
       }
       function reachOK() { return $('#reach').value === 'email' || !!$('#reach-detail').value.trim(); }
       function render() {
-        showNotes(); reachUI(); calc();
+        showNotes(); reachUI(); calc(); lockerUI();
         var em = ($('#email').value || '').trim(); document.querySelectorAll('[data-email-live]').forEach(function (x) { x.textContent = em || 'the email you listed'; });
         var why = decide(), t = $('#path-title'), b = $('#path-body');
         if (mode === 'pending') {
@@ -527,7 +559,7 @@
           reach: reach, reachLabel: REACH[reach].label, reachMethod: REACH[reach].m, reachDetail: $('#reach-detail').value.trim(), when: $('#when').value,
           use: val('use'), ptype: val('ptype'), modelText: $('#model').value.trim(), carrier: $('#carrier').value, what: val('what'), acct: val('acct'), pin: val('pin'), mail: val('mail'),
           help: val('help'), helpLabel: h.label, helpFee: h.fee,
-          stay: $('#stay').value, pick: val('pick'), msg: $('#msg').value.trim(), days: d,
+          stay: $('#stay').value, pick: val('pick'), locker: lockerKey(), msg: $('#msg').value.trim(), days: d,
           phone: ph, startText: fmtDT(start), returnText: fmtDT(rd).replace(/,\s*\d+:\d\d\s*[AP]M$/, ', 11:00 AM'),
           rate: 50, rateAfter: 35, dayTotal: 50 + 35 * (d - 1), setup: 150, total: 50 + 35 * (d - 1) + 150 + h.fee, hold: ph.price, partnerDesk: (val('pick') === 'desk' && isPartner()),
           createdAt: start.toISOString()

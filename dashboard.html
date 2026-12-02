@@ -588,6 +588,9 @@
                     <div class="dc">
                         <h3>Your rental</h3>
                         <div class="kv" id="rent" style="grid-template-columns:1fr 1fr"></div>
+                        <div id="where"
+                            style="border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:8px">
+                        </div>
                         <div style="display:flex;flex-wrap:wrap;gap:10px" class="noprint"><button class="btn btn2"
                                 type="button" id="extend">Need more time?</button></div>
                         <div id="extend-msg" class="mute" role="status" aria-live="polite"></div>
@@ -669,7 +672,7 @@
                 req = {
                     mode: 'green', name: 'Sample Traveler', first: 'Sample', email: 'sample@example.com', reach: 'email', reachLabel: 'Email', reachDetail: '', when: 'As soon as possible', ptype: 'iphone', modelText: 'iPhone 15', carrier: 'att', help: 'video', helpLabel: 'Live video call (30 min)', helpFee: 40, stay: 'Maui Seaside Hotel', pick: 'locker', days: 3,
                     phone: { make: 'Apple', model: 'iPhone 15', storage: '128 GB', color: 'Black', serial: 'F2LXK0Q7N9', imei: '35 391234 567890 1', price: 700, esim: true, newest: 'iPhone 18 Pro', family: 'iPhone', os: 'iOS', kind: 'iPhone', gens: 3 },
-                    startText: fmtDT(new Date()), returnText: fmtDT(new Date(Date.now() + 3 * 86400000)).replace(/,\s*\d+:\d\d\s*[AP]M$/, ', 11:00 AM'), days: 3, rate: 50, rateAfter: 35, dayTotal: 120, setup: 150, total: 310, hold: 700, partnerDesk: false
+                    startText: fmtDT(new Date()), returnText: fmtDT(new Date(Date.now() + 3 * 86400000)).replace(/,\s*\d+:\d\d\s*[AP]M$/, ', 11:00 AM'), rate: 50, rateAfter: 35, dayTotal: 120, setup: 150, total: 310, hold: 700, partnerDesk: false
                 };
                 sg = { signed: true, holdPlaced: true, verified: true, name: 'Sample Traveler', signedAt: fmtDT(new Date()) + ' HST', sigId: 'SIG-DEMO0001' };
             }
@@ -681,6 +684,17 @@
             function mk(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
             function kv(box, pairs) { box.innerHTML = ''; pairs.forEach(function (p) { var d = mk('div'); d.appendChild(mk('span', '', p[0])); d.appendChild(mk('strong', '', p[1])); box.appendChild(d); }); }
             function demoLink(a, label) { a.addEventListener('click', function (e) { e.preventDefault(); toast('Demo: this would open ' + label + '.'); }); }
+
+            // ---- pickup location + map links ----
+            var LK = {
+                wailea: { name: 'The Shops at Wailea', town: 'Wailea', addr: '3750 Wailea Alanui Dr, Wailea, HI 96753', locker: 'Locker 3', note: 'In the heart of the Wailea resort area, about a mile or less from Wailea Beach Resort, Grand Wailea, Andaz, Four Seasons, Fairmont Kea Lani and Hotel Wailea. Free parking. The locker follows the mall\'s hours: 10 AM to 9 PM daily.' },
+                mall: { name: 'Maui Mall', town: 'Kahului', addr: '70 E Ka\u02bbahumanu Ave, Kahului, HI 96732', locker: 'Locker 12', note: 'Central Maui, close to the airport.' }
+            };
+            var HOTEL_TOWN = { 'Maui Seaside Hotel': 'Kahului', 'Maui Coast Hotel': 'Kihei', 'Paia Inn': 'Paia', 'Lahaina Shores Beach Resort': 'Lahaina' };
+            var LOCKER_FOR = { 'Maui Seaside Hotel': 'mall', 'Maui Coast Hotel': 'wailea', 'Paia Inn': 'mall', 'Lahaina Shores Beach Resort': 'mall', 'South Maui': 'wailea', 'Central Maui': 'mall', 'North Shore': 'mall', 'West Maui': 'mall', 'Upcountry': 'mall', 'H\u0101na': 'mall' };
+            var lkKey = req.locker || LOCKER_FOR[req.stay] || 'mall', LKI = LK[lkKey] || LK.mall;
+            function mapQ(q) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q); }
+            function dirQ(q) { return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(q) + '&travelmode=driving'; }
 
             // ---- header ----
             document.querySelectorAll('[data-email]').forEach(function (x) { x.textContent = req.email; });
@@ -703,7 +717,7 @@
             else if (green && !hold) { var w2 = mk('div', 'warn'); w2.innerHTML = '<strong>Your refundable hold isn\'t placed yet.</strong> <a href="agreement.html?flow=1">Place it now</a> and your code unlocks.'; al.appendChild(w2); }
 
             // ---- locker code ----
-            var cc = $('#code-card'), desk = req.pick === 'desk' && req.partnerDesk, where = desk ? ('the front desk at ' + req.stay) : 'Maui Mall, Kahului, Locker 12';
+            var cc = $('#code-card'), desk = req.pick === 'desk' && req.partnerDesk, where = desk ? ('the front desk at ' + req.stay) : (LKI.name + ', ' + LKI.town + ', ' + LKI.locker);
             cc.innerHTML = '';
             if (unlocked) {
                 cc.appendChild(mk('span', 'tag', 'Your pickup code'));
@@ -795,8 +809,22 @@
             var picked = hub.querySelector('.pick'); if (picked) hub.insertBefore(picked, hub.firstChild);
 
             // ---- side cards ----
-            kv($('#rent'), [['Start', req.startText], ['Return by', req.returnText], ['Days', String(req.days)], ['Pickup', desk ? req.stay + ' desk' : 'Locker, Maui Mall'], ['Total charges', '$' + req.total], ['Refundable hold', '$' + req.hold]]);
+            kv($('#rent'), [['Start', req.startText], ['Return by', req.returnText], ['Days', String(req.days)], ['Pickup', desk ? req.stay + ' desk' : LKI.name + ', ' + LKI.locker], ['Total charges', '$' + req.total], ['Refundable hold', '$' + req.hold]]);
             $('#reach-txt').textContent = (req.reach === 'email' ? 'By email at ' + req.email : 'By ' + meth + (req.reachDetail ? ': ' + req.reachDetail : '')) + '. Best time: ' + (req.when || 'as soon as possible').toLowerCase() + '.';
+            (function () {
+                var w = $('#where'); w.innerHTML = '';
+                var title = desk ? (req.stay + ' front desk') : (LKI.name + ', ' + LKI.locker);
+                var addr = desk ? (req.stay + ', ' + (HOTEL_TOWN[req.stay] || 'Maui') + ', HI') : LKI.addr;
+                var q = desk ? addr : (LKI.name + ' ' + LKI.addr);
+                w.appendChild(mk('h3', '', 'Where to pick it up'));
+                var s = mk('strong', '', title); s.style.fontSize = '16px'; w.appendChild(s);
+                w.appendChild(mk('div', 'soft', desk ? ('Ask at the front desk and show your photo ID. ' + addr) : LKI.addr));
+                if (!desk) w.appendChild(mk('p', 'mute', LKI.note));
+                var b = mk('div'); b.className = 'noprint'; b.style.cssText = 'display:flex;flex-wrap:wrap;gap:10px';
+                var a1 = mk('a', 'btn', 'Get directions'); a1.href = dirQ(q); a1.target = '_blank'; a1.rel = 'noopener';
+                var a2 = mk('a', 'btn btn2', 'Open in Google Maps'); a2.href = mapQ(q); a2.target = '_blank'; a2.rel = 'noopener';
+                b.appendChild(a1); b.appendChild(a2); w.appendChild(b);
+            })();
             $('#extend').addEventListener('click', function () { T('#extend-msg', 'Demo: we\'d ask for the extra days now, and if we can say yes, your Return By date moves and the $35 additional-day rate applies.'); });
             $('#resend').addEventListener('click', function () { T('#resend-msg', 'Demo: copies sent again to ' + req.email + '.'); });
             $('#print').addEventListener('click', function () { window.print(); });
