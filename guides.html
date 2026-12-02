@@ -15,6 +15,243 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap"
     rel="stylesheet">
+  <style>
+    .rcm-back {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 12, 14, .76);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 24px 16px;
+      overflow: auto;
+      z-index: 100
+    }
+
+    .rcm-box {
+      background: var(--surface);
+      color: var(--ink);
+      border: 2px solid var(--pink);
+      border-radius: 16px;
+      max-width: 560px;
+      width: 100%;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin: auto;
+      box-sizing: border-box
+    }
+
+    .rcm-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start
+    }
+
+    .rcm-head h2 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.2
+    }
+
+    .rcm-x {
+      background: transparent;
+      color: var(--ink);
+      border: 1.5px solid var(--line2);
+      border-radius: 999px;
+      width: 44px;
+      height: 44px;
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+      flex: none
+    }
+
+    .rcm-box p {
+      margin: 0;
+      line-height: 1.55;
+      color: var(--soft)
+    }
+
+    .rcm-box .rcm-f {
+      display: flex;
+      flex-direction: column;
+      gap: 6px
+    }
+
+    .rcm-box label {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--ink)
+    }
+
+    .rcm-box input,
+    .rcm-box select,
+    .rcm-box textarea {
+      width: 100%;
+      box-sizing: border-box;
+      background: var(--ground);
+      color: var(--ink);
+      border: 1.5px solid var(--line2);
+      border-radius: 8px;
+      padding: 10px;
+      min-height: 44px;
+      font: inherit
+    }
+
+    .rcm-box textarea {
+      min-height: 110px;
+      resize: vertical
+    }
+
+    .rcm-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px
+    }
+
+    .rcm-err {
+      color: var(--pink);
+      font-weight: 600;
+      min-height: 1.2em
+    }
+
+    .rcm-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px
+    }
+
+    .rcm-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 0;
+      border-top: 1px solid var(--line)
+    }
+
+    .rcm-line.tot {
+      font-weight: 800;
+      border-top: 2px solid var(--line2)
+    }
+
+    .rcm-note {
+      border: 2px solid var(--accent);
+      border-radius: 12px;
+      padding: 14px 16px;
+      line-height: 1.55;
+      background: var(--ground)
+    }
+
+    @media(max-width:560px) {
+      .rcm-row {
+        grid-template-columns: 1fr
+      }
+
+      .rcm-box {
+        padding: 18px
+      }
+    }
+
+    @media print {
+      body>*:not(.rcm-back) {
+        display: none !important
+      }
+
+      .rcm-back {
+        position: static !important;
+        background: none !important;
+        padding: 0 !important
+      }
+
+      .rcm-box {
+        border: 1px solid #999 !important
+      }
+
+      .rcm-x,
+      .rcm-btns {
+        display: none !important
+      }
+    }
+  </style>
+  <script>
+    window.rcm = (function () {
+      function mk(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+      function open(title, body) {
+        var prev = document.activeElement, back = mk('div', 'rcm-back'), box = mk('div', 'rcm-box');
+        box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+        var h = mk('div', 'rcm-head'), t = mk('h2', '', title); t.id = 'rcm-title'; box.setAttribute('aria-labelledby', 'rcm-title');
+        var x = mk('button', 'rcm-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
+        h.appendChild(t); h.appendChild(x); box.appendChild(h); box.appendChild(body); back.appendChild(box); document.body.appendChild(back);
+        document.body.style.overflow = 'hidden';
+        function close() { document.removeEventListener('keydown', key); back.remove(); document.body.style.overflow = ''; if (prev && prev.focus) prev.focus(); }
+        function key(e) {
+          if (e.key === 'Escape') { close(); return; }
+          if (e.key !== 'Tab') return;
+          var f = box.querySelectorAll('button,a[href],input,select,textarea'); f = [].filter.call(f, function (n) { return !n.disabled && n.offsetParent !== null; });
+          if (!f.length) return; var a = f[0], z = f[f.length - 1];
+          if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+        }
+        document.addEventListener('keydown', key);
+        x.addEventListener('click', close);
+        back.addEventListener('mousedown', function (e) { if (e.target === back) close(); });
+        setTimeout(function () { var f = box.querySelector('input,select,textarea,button.rcm-first') || x; f.focus(); }, 30);
+        return { close: close, box: box };
+      }
+      function field(id, label, node) { var d = mk('div', 'rcm-f'); var l = mk('label', '', label); l.htmlFor = id; node.id = id; d.appendChild(l); d.appendChild(node); return d; }
+      return { open: open, field: field, mk: mk };
+    })();
+  </script>
+  <style>
+    [hidden] {
+      display: none !important
+    }
+
+    .rsplit {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px
+    }
+
+    .rhalf {
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0
+    }
+
+    .rhalf.pinkb {
+      border: 2px solid var(--pink)
+    }
+
+    .rbtns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: auto
+    }
+
+    @media(max-width:720px) {
+      .rsplit {
+        grid-template-columns: 1fr
+      }
+
+      .rhalf {
+        padding: 18px
+      }
+
+      .rbtns .btn {
+        flex: 1 1 100%;
+        justify-content: center
+      }
+    }
+  </style>
 </head>
 
 <body>
@@ -90,13 +327,31 @@
     </section>
 
     <section style="max-width:1120px;margin:0 auto;padding:8px 24px 24px;display:flex;flex-direction:column;gap:12px">
-      <div
-        style="background:var(--surface);border:1.5px solid var(--line);padding:24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between">
-        <div style="flex:1 1 360px"><strong>Stuck? Want a person?</strong>
-          <div style="color:var(--soft);line-height:1.5;margin-top:4px">Call or text (808) 555-0142, or choose a video
-            library, Zoom call, or in-person visit on the <a href="services.html">Services &amp; Pricing</a> page.</div>
+      <div id="full-help">
+        <div
+          style="background:var(--surface);border:1.5px solid var(--line);padding:24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between">
+          <div style="flex:1 1 360px"><strong>Stuck? Want a person?</strong>
+            <div style="color:var(--soft);line-height:1.5;margin-top:4px">Call or text (808) 555-0142, or choose a video
+              library, Zoom call, or in-person visit on the <a href="services.html">Services &amp; Pricing</a> page.
+            </div>
+          </div>
+          <a href="contact.html" class="btn">Request a phone</a>
         </div>
-        <a href="contact.html" class="btn">Request a phone</a>
+      </div>
+      <div class="rsplit" id="ret-split" hidden>
+        <div class="rhalf">
+          <strong>Stuck? Want a person?</strong>
+          <div style="color:var(--soft);line-height:1.5">Call or text <a href="tel:+18085550142">(808) 555-0142</a>, or
+            send us a message and we'll reply by email or text. We're here 8 AM to 8 PM, Monday to Saturday.</div>
+          <div class="rbtns"><a class="btn" href="tel:+18085550142">Call or text us</a><button class="btn btn2"
+              type="button" id="msg-btn">Message us online</button></div>
+        </div>
+        <div class="rhalf pinkb">
+          <strong>Done with the phone?</strong>
+          <div style="color:var(--soft);line-height:1.5">Once the phone, charger and cable are in a partner locker or
+            handed back, tell us and we'll show your receipt.</div>
+          <div class="rbtns"><button class="btn" type="button" id="ret-btn">I have returned the phone</button></div>
+        </div>
       </div>
     </section>
 
@@ -297,7 +552,7 @@
           list = back.concat(RETURN_SIGNOUT[phone], [
             "You don't need to erase the phone. We do that, and we verify it.",
             "Put the phone, charger, and cable in any partner locker or return it at a partner location.",
-            "You'll get a text when we've checked it in. Your refundable hold is released within 3 business days of check-in."
+            "You'll get a text when we've checked it in. Once we've checked it over, your refundable hold is released within 3 to 5 business days."
           ]);
           noteText = "<strong>Why sign-out matters:</strong> a phone still tied to your account comes back locked, and a locked phone can be charged at its full replacement price. Take two minutes to sign out and you're done.";
         }
@@ -319,6 +574,72 @@
       render();
     })();
 
+  </script>
+
+  <script>
+    (function () {
+      var $ = function (x) { return document.querySelector(x); };
+      var mk = window.rcm.mk;
+      function fmtDT(d) { return d.toLocaleString('en-US', { timeZone: 'Pacific/Honolulu', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }); }
+      var req = null, ui = {};
+      try { req = JSON.parse(sessionStorage.getItem('rc_req') || 'null'); ui = JSON.parse(sessionStorage.getItem('rc_ui') || '{}') || {}; } catch (e) { }
+      var demo = !req;
+      if (!req) { req = { first: 'Sample', email: 'sample@example.com', reach: 'email', reachMethod: 'email', reachDetail: '', days: 3, rate: 50, rateAfter: 35, dayTotal: 120, setup: 150, helpFee: 40, helpLabel: 'Live video call (30 min)', total: 310, hold: 700 }; }
+      var meth = req.reachMethod || (req.reach === 'email' ? 'email' : 'the number you gave us');
+      var det = (req.reach !== 'email' && req.reachDetail) ? ': ' + req.reachDetail : '';
+      function money(n) { return '$' + n; }
+
+      function curStage() { var c = document.querySelector('input[name="stage"]:checked'); return c ? c.value : 'activate'; }
+      function sync() {
+        var ret = curStage() === 'return'; $('#ret-split').hidden = !ret; $('#full-help').hidden = ret;
+        var b = $('#ret-btn'); if (b) b.textContent = ui.returnedAt ? 'View my return receipt' : 'I have returned the phone';
+      }
+      document.addEventListener('change', function (e) { if (e.target && e.target.matches('input[name="stage"]')) sync(); });
+      sync();
+
+      function openMessage() {
+        var body = mk('div'); body.style.cssText = 'display:flex;flex-direction:column;gap:14px';
+        body.appendChild(mk('p', '', 'Send us a note and we will reply by ' + meth + det + '. Business hours are 8 AM to 8 PM, Monday to Saturday.'));
+        var form = mk('form'); form.noValidate = true; form.style.cssText = 'display:flex;flex-direction:column;gap:14px';
+        var nI = mk('input'); nI.type = 'text'; nI.value = req.first || ''; nI.autocomplete = 'off'; form.appendChild(window.rcm.field('mm-name', 'Your first name', nI));
+        var tS = mk('select');['A question about returning the phone', 'I cannot find the locker', 'I need more time', 'Something else'].forEach(function (o) { var op = mk('option', '', o); op.value = o; tS.appendChild(op); });
+        form.appendChild(window.rcm.field('mm-topic', 'What is this about?', tS));
+        var ta = mk('textarea'); form.appendChild(window.rcm.field('mm-text', 'Your message', ta));
+        var err = mk('div', 'rcm-err'); err.setAttribute('role', 'alert'); form.appendChild(err);
+        var btns = mk('div', 'rcm-btns'); var sd = mk('button', 'btn', 'Send message'); sd.type = 'submit'; var cn = mk('button', 'btn btn2', 'Cancel'); cn.type = 'button'; btns.appendChild(sd); btns.appendChild(cn); form.appendChild(btns);
+        body.appendChild(form);
+        var m = window.rcm.open('Message us', body); cn.addEventListener('click', m.close);
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (!ta.value.trim()) { err.textContent = 'Please type a short message first.'; ta.focus(); return; }
+          body.innerHTML = '';
+          body.appendChild(mk('p', '', 'Thanks' + (nI.value.trim() ? ', ' + nI.value.trim() : '') + '. We got your message and will reply by ' + meth + det + '. A copy was sent to ' + req.email + '.' + (demo ? ' (Demo: nothing was actually sent.)' : '')));
+          var ok = mk('button', 'btn', 'Close'); ok.type = 'button'; ok.addEventListener('click', m.close); body.appendChild(ok); ok.focus();
+        });
+      }
+      $('#msg-btn').addEventListener('click', openMessage);
+
+      function openReceipt() {
+        if (!ui.returnedAt) { ui.returnedAt = fmtDT(new Date()) + ' HST'; try { sessionStorage.setItem('rc_ui', JSON.stringify(ui)); } catch (e) { } sync(); }
+        var body = mk('div'); body.style.cssText = 'display:flex;flex-direction:column;gap:14px';
+        body.appendChild(mk('p', '', 'Thanks' + (req.first ? ', ' + req.first : '') + '. We logged your return on ' + ui.returnedAt + '. Here is what you paid for this rental.'));
+        var box = mk('div');
+        var rows = [['Rental: ' + money(req.rate) + ' first day' + (req.days > 1 ? ' + ' + (req.days - 1) + ' \u00d7 ' + money(req.rateAfter || 35) : ''), money(req.dayTotal)], ['Setup fee', money(req.setup)]];
+        if (req.helpFee) rows.push(['Setup help: ' + req.helpLabel, money(req.helpFee)]);
+        rows.forEach(function (r) { var d = mk('div', 'rcm-line'); d.appendChild(mk('span', '', r[0])); d.appendChild(mk('span', '', r[1])); box.appendChild(d); });
+        var t = mk('div', 'rcm-line tot'); t.appendChild(mk('span', '', 'Total paid')); t.appendChild(mk('span', '', money(req.total))); box.appendChild(t);
+        body.appendChild(box);
+        body.appendChild(mk('p', 'mute', 'This total does not include your refundable hold. The hold is not a charge.'));
+        var note = mk('div', 'rcm-note');
+        note.innerHTML = '<strong>What happens to your hold</strong><br>We will check the phone over to make sure it came back in good working condition, with no damage and nothing of yours left on it. Once that check is done, your ' + money(req.hold) + ' refundable hold goes back to your card within 3 to 5 business days.';
+        body.appendChild(note);
+        body.appendChild(mk('p', '', 'A copy of this receipt was sent to ' + req.email + '.' + (demo ? ' (Demo: nothing was actually sent.)' : '')));
+        var btns = mk('div', 'rcm-btns'); var pr = mk('button', 'btn btn2', 'Print receipt'); pr.type = 'button'; pr.addEventListener('click', function () { window.print(); });
+        var dn = mk('button', 'btn', 'Done'); dn.type = 'button'; btns.appendChild(dn); btns.appendChild(pr); body.appendChild(btns);
+        var m = window.rcm.open('Phone returned', body); dn.addEventListener('click', m.close);
+      }
+      $('#ret-btn').addEventListener('click', openReceipt);
+    })();
   </script>
 </body>
 
