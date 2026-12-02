@@ -83,8 +83,8 @@
                 </div>
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px">
                     <div style="border:1.5px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:6px">
-                        <strong>24/7 locker pickup</strong><span style="color:var(--soft);line-height:1.5">A code on
-                            your screen and in your email. No store hours.</span></div>
+                        <strong>Locker pickup</strong><span style="color:var(--soft);line-height:1.5">A code on your
+                            screen and in your email. No front desk needed.</span></div>
                     <div style="border:1.5px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:6px">
                         <strong>Step-by-step guides</strong><span style="color:var(--soft);line-height:1.5">Activation,
                             restore and return, matched to your phone and carrier. <a href="guides.html">See
@@ -102,9 +102,10 @@
             style="max-width:1120px;margin:0 auto;padding:56px 24px 24px;display:flex;flex-direction:column;gap:12px">
             <span class="tag">Where to pick up and return</span>
             <h2 style="margin:0;font-size:30px">Lockers and partner front desks around Maui</h2>
-            <p style="margin:0;font-size:17px;line-height:1.55;color:var(--soft);max-width:720px">Lockers are open 24/7.
-                Partner front desks keep their own hours and hand phones only to guests of that hotel. You can return
-                your phone to any location. Prototype only: these are example sites, not confirmed partners.</p>
+            <p style="margin:0;font-size:17px;line-height:1.55;color:var(--soft);max-width:720px">Lockers sit in public
+                shopping centers and follow each center's hours (Maui Mall is 24/7 access, The Shops at Wailea is 10 AM
+                to 9 PM). Partner front desks keep their own hours and hand phones only to guests of that hotel. You can
+                return your phone to any location. Prototype only: these are example sites, not confirmed partners.</p>
         </section>
         <!-- MAP -->
         <section id="map-section" style="max-width:1120px;margin:0 auto;padding:0 24px 64px">
@@ -126,8 +127,7 @@
                     aria-label="Map of example Reconnect locker and partner locations on Maui"></div>
                 <div style="flex:1 1 280px;min-width:0;display:flex;flex-direction:column;gap:10px">
                     <div style="display:flex;gap:16px;font-size:14px;color:var(--soft)"><span><span
-                                style="display:inline-block;width:12px;height:12px;background:var(--accent);margin-right:6px"></span>Locker
-                            (24/7)</span><span><span
+                                style="display:inline-block;width:12px;height:12px;background:var(--accent);margin-right:6px"></span>Locker</span><span><span
                                 style="display:inline-block;width:12px;height:12px;border:2px solid var(--pink);border-radius:50%;background:#0b1519;margin-right:6px"></span>Partner
                             front desk</span></div>
                     <ul id="loc-list"
@@ -140,14 +140,14 @@
         <script>
             (function () {
                 var LOCS = [
-                    { n: "Maui Mall, Kahului", t: "locker", d: "Central Maui shopping center, minutes from the airport.", c: [20.8873, -156.4690] },
-                    { n: "Whalers Village, Kāʻanapali", t: "locker", d: "Open-air shopping center on West Maui's resort coast.", c: [20.9264, -156.6944] },
-                    { n: "The Shops at Wailea", t: "locker", d: "South Maui resort shopping center.", c: [20.6905, -156.4400] },
-                    { n: "Maui Seaside Hotel, Kahului", t: "partner", d: "Front desk. Close to the airport.", c: [20.8935, -156.4685] },
-                    { n: "Maui Coast Hotel, Kīhei", t: "partner", d: "Front desk. South Maui.", c: [20.7490, -156.4460] },
-                    { n: "Paia Inn, Pāʻia", t: "partner", d: "Front desk. North Shore.", c: [20.9036, -156.3697] },
-                    { n: "Lahaina Shores Beach Resort, Lahaina", t: "partner", d: "Front desk, south end of Front Street.", c: [20.8670, -156.6735] }
+                    { n: "Maui Mall, Kahului", t: "locker", h: "24/7", a: "70 E Kaʻahumanu Ave, Kahului, HI 96732", d: "Central Maui shopping center, minutes from the airport.", c: [20.8873, -156.4690] },
+                    { n: "The Shops at Wailea", t: "locker", h: "mall hours, 10 AM to 9 PM daily", a: "3750 Wailea Alanui Dr, Wailea, HI 96753", d: "South Maui, in the Wailea resort area near the major resorts.", c: [20.6868, -156.4408] },
+                    { n: "Maui Seaside Hotel, Kahului", t: "partner", a: "100 W Kaʻahumanu Ave, Kahului, HI 96732", d: "Front desk. Close to the airport.", c: [20.8935, -156.4685] },
+                    { n: "Maui Coast Hotel, Kīhei", t: "partner", a: "2259 S Kīhei Rd, Kīhei, HI 96753", d: "Front desk. South Maui.", c: [20.7490, -156.4460] },
+                    { n: "Paia Inn, Pāʻia", t: "partner", a: "93 Hāna Hwy, Pāʻia, HI 96779", d: "Front desk. North Shore.", c: [20.9036, -156.3697] },
+                    { n: "Lahaina Shores Beach Resort, Lahaina", t: "partner", a: "475 Front St, Lahaina, HI 96761", d: "Front desk, south end of Front Street.", c: [20.8670, -156.6735] }
                 ];
+                function dirLink(x) { return "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(x.n.split(",")[0] + " " + x.a) + "&travelmode=driving"; }
                 var map, marks;
                 function miles(a, b) { var R = 3958.8, r = Math.PI / 180, dLa = (b[0] - a[0]) * r, dLo = (b[1] - a[1]) * r; var h = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLo / 2) * Math.sin(dLo / 2); return 2 * R * Math.asin(Math.sqrt(h)); }
                 function showNearest(pt, label) {
@@ -157,10 +157,10 @@
                     out.textContent = '';
                     var strong = document.createElement('strong'); strong.textContent = best.x.n;
                     out.appendChild(document.createTextNode('Closest to ' + label + ': ')); out.appendChild(strong);
-                    out.appendChild(document.createTextNode(' (' + (best.x.t === 'locker' ? 'locker, open 24/7' : 'partner front desk') + '), about ' + best.d.toFixed(1) + ' miles away in a straight line.'));
+                    out.appendChild(document.createTextNode(' (' + (best.x.t === 'locker' ? 'locker, open ' + best.x.h : 'partner front desk') + '), about ' + best.d.toFixed(1) + ' miles away in a straight line.'));
                     if (best.x.t !== 'locker') {
                         out.appendChild(document.createElement('br'));
-                        out.appendChild(document.createTextNode('Nearest 24/7 locker: ' + lockerFirst.x.n + ', about ' + lockerFirst.d.toFixed(1) + ' miles.'));
+                        out.appendChild(document.createTextNode('Nearest locker: ' + lockerFirst.x.n + ', about ' + lockerFirst.d.toFixed(1) + ' miles.'));
                     }
                     if (map && marks) { map.flyTo(best.x.c, 12); marks[best.i].openPopup(); }
                     document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -194,7 +194,7 @@
                         ? "<div style=\"width:18px;height:18px;background:#6bb5bd;border:2px solid #fff;box-shadow:0 0 0 2px #0b1519\"></div>"
                         : "<div style=\"width:18px;height:18px;background:#0b1519;border:3px solid var(--pink);border-radius:50%\"></div>";
                     var m = L.marker(x.c, { icon: L.divIcon({ html: html, className: "", iconSize: [18, 18], iconAnchor: [9, 9] }), title: x.n, keyboard: true }).addTo(map);
-                    m.bindPopup("<strong>" + x.n + "</strong><br>" + (x.t === "locker" ? "Locker, 24/7" : "Partner front desk") + "<br>" + x.d);
+                    m.bindPopup("<strong>" + x.n + "</strong><br>" + (x.t === "locker" ? "Locker, open " + x.h : "Partner front desk") + "<br>" + x.a + "<br>" + x.d + "<br><a href=\"" + dirLink(x) + "\" target=\"_blank\" rel=\"noopener\">Get directions</a>");
                     marks.push(m);
                     var li = document.createElement("li");
                     li.innerHTML = "<button type=\"button\" style=\"all:unset;cursor:pointer;display:block;width:100%;box-sizing:border-box;border:1.5px solid var(--line);background:var(--surface);padding:10px 12px;line-height:1.4\"><strong>" + x.n + "</strong> <span style=\"color:var(--mute)\">(" + (x.t === "locker" ? "Locker" : "Partner") + ")</span><br><span style=\"color:var(--soft);font-size:14px\">" + x.d + "</span></button>";
