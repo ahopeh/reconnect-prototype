@@ -209,6 +209,47 @@
       display: none !important
     }
 
+    .rlock {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px;
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      margin-bottom: 16px
+    }
+
+    .rlock img {
+      width: 100%;
+      height: 100%;
+      min-height: 220px;
+      max-height: 340px;
+      object-fit: cover;
+      display: block
+    }
+
+    .rlock .rl-t {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      justify-content: center
+    }
+
+    @media(max-width:720px) {
+      .rlock {
+        grid-template-columns: 1fr;
+        gap: 0
+      }
+
+      .rlock img {
+        max-height: 240px
+      }
+
+      .rlock .rl-t {
+        padding: 18px
+      }
+    }
+
     .rsplit {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -336,6 +377,17 @@
             </div>
           </div>
           <a href="contact.html" class="btn">Request a phone</a>
+        </div>
+      </div>
+      <div class="rlock" id="ret-locker" hidden>
+        <img src="img/locker.jpeg" alt="A Reconnect locker, where you return the phone"
+          onerror="this.parentNode.style.gridTemplateColumns='1fr';this.style.display='none'">
+        <div class="rl-t"><span class="tag">Where to return it</span><strong id="rl-name"
+            style="font-size:20px"></strong>
+          <div id="rl-addr" style="color:var(--soft);line-height:1.5"></div>
+          <div style="color:var(--soft);line-height:1.5">Put the phone, charger and cable in the locker and close the
+            door. Any partner locker or front desk works too.</div>
+          <div class="rbtns"><a class="btn" id="rl-dir" target="_blank" rel="noopener">Get directions</a></div>
         </div>
       </div>
       <div class="rsplit" id="ret-split" hidden>
@@ -589,9 +641,13 @@
       var det = (req.reach !== 'email' && req.reachDetail) ? ': ' + req.reachDetail : '';
       function money(n) { return '$' + n; }
 
+      var RL = { wailea: { n: 'The Shops at Wailea', a: '3750 Wailea Alanui Dr, Wailea, HI 96753' }, mall: { n: 'Maui Mall', a: '70 E Kaʻahumanu Ave, Kahului, HI 96732' } };
+      var rl = RL[req.locker] || RL.mall;
+      $('#rl-name').textContent = rl.n; $('#rl-addr').textContent = rl.a;
+      $('#rl-dir').href = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(rl.n + ' ' + rl.a) + '&travelmode=driving';
       function curStage() { var c = document.querySelector('input[name="stage"]:checked'); return c ? c.value : 'activate'; }
       function sync() {
-        var ret = curStage() === 'return'; $('#ret-split').hidden = !ret; $('#full-help').hidden = ret;
+        var ret = curStage() === 'return'; $('#ret-split').hidden = !ret; $('#ret-locker').hidden = !ret; $('#full-help').hidden = ret;
         var b = $('#ret-btn'); if (b) b.textContent = ui.returnedAt ? 'View my return receipt' : 'I have returned the phone';
       }
       document.addEventListener('change', function (e) { if (e.target && e.target.matches('input[name="stage"]')) sync(); });
